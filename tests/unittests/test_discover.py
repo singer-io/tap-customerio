@@ -75,6 +75,19 @@ class TestDiscoverProbing(unittest.TestCase):
         with self.assertRaises(Exception) as ctx:
             discover(client=client)
         self.assertIsInstance(ctx.exception.__cause__, customerioUnauthorizedError)
+        self.assertIn("for stream '", str(ctx.exception))
+        self.assertNotIn("%s", str(ctx.exception))
+
+    def test_all_streams_excluded_on_403_raises_forbidden_error(self):
+        forbidden_response = MagicMock()
+        forbidden_response.status_code = 403
+        forbidden_err = customerioForbiddenError("HTTP-error-code: 403", forbidden_response)
+        client = _make_client(side_effect=forbidden_err)
+
+        with self.assertRaises(customerioForbiddenError) as ctx:
+            discover(client=client)
+
+        self.assertIn("No streams are accessible", str(ctx.exception))
 
     def test_eps_suppression_included_on_successful_probe(self):
         """eps_suppression path is templated; it should be probed with first suppression_type."""
