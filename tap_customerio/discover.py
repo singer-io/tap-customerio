@@ -1,9 +1,11 @@
 import singer
 from singer import metadata
 from singer.catalog import Catalog, CatalogEntry, Schema
+from tap_customerio.exceptions import customerioForbiddenError
 from tap_customerio.schema import get_schemas
 
 LOGGER = singer.get_logger()
+
 
 def discover(client) -> Catalog:
     """
@@ -36,6 +38,18 @@ def discover(client) -> Catalog:
                 metadata=mdata,
             )
         )
+
+    if not catalog.streams:
+        message = (
+            "No streams are accessible. Check that the configured credentials have "
+            "the required read permissions."
+        )
+        LOGGER.error(
+            "Discovery returned an empty catalog: no streams are accessible with the "
+            "provided credentials. Verify that the configured credentials have the "
+            "required read permissions."
+        )
+        raise customerioForbiddenError(message)
 
     return catalog
 

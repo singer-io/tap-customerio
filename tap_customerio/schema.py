@@ -45,8 +45,7 @@ def has_stream_access(client, stream_name, stream_class):
     except customerioUnauthorizedError as ex:
         raise Exception(
             "Authentication failed during discovery for stream '%s': "
-            "invalid or expired access token.",
-            stream_name
+            "invalid or expired access token." % stream_name
         ) from ex
     except customerioForbiddenError as err:
         LOGGER.warning(
